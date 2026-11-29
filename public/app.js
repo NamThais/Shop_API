@@ -654,7 +654,7 @@ function detail() {
  <div class="row" style="margin-bottom:6px"><b>Số lượng</b><button class="btn o s" data-a="qty" data-p="-1">−</button><b>${s.qty || 1}</b><button class="btn o s" data-a="qty" data-p="1">+</button><span class="mut">${s.size && s.color ? (max > 0 ? `Còn ${max} sản phẩm` : 'Hết hàng') : instock(p) ? 'Còn hàng' : 'Hết hàng'}</span></div>
  <div class="err" id="serr"></div><div class="row"><button class="btn" data-a="add" data-p="0" ${instock(p) ? '' : 'disabled'}>Thêm vào giỏ</button><button class="btn o" data-a="add" data-p="1" ${instock(p) ? '' : 'disabled'}>Mua ngay</button><button class="btn o" data-a="wish" data-p="${p.id}">${w ? '♥ Đã thích' : '♡ Yêu thích'}</button>${window.TryOn && TryOn.supports(p) !== false ? `<button class="btn o" data-a="tryon" data-p="${p.id}">Thử đồ với AI</button>` : ''}${window.Outfit ? `<button class="btn o" data-a="outfit" data-p="${p.id}">Phối đồ với sản phẩm này</button>` : ''}</div></div></div>
  <h2>Thông tin chi tiết</h2><div class="box"><p><b>Chất liệu:</b> ${esc(p.mat)}</p><p><b>Bảo quản:</b> Giặt máy ở 30°C, không dùng chất tẩy mạnh, phơi trong bóng râm, ủi nhiệt độ thấp.</p></div>
- <h2 id="reviews">Đánh giá khách hàng</h2>${reviewsHtml(p, rv)}
+ <h2 id="reviews">Đánh giá từ khách hàng</h2>${reviewsHtml(p, rv)}
  <h2>Sản phẩm liên quan</h2><div class="grid">${rel.map(card).join('')}</div>`;
 }
 
