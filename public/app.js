@@ -419,7 +419,7 @@ const pwf = (id, extra = '') =>
 const stB = s => `<span class="badge${s === 4 ? ' c4' : s === 5 ? ' c5' : ''}">${STAT[s]}</span>`;
 
 function ordTbl(o, rev) {
-  const shippingLabel = o.shippingMethod === 'EXPRESS' ? 'Giao nhanh (1–2 ngày)' : 'Tiêu chuẩn (2–4 ngày)';
+  const shippingLabel = o.shippingMethod === 'EXPRESS' ? 'Giao nhanh (1–2 ngày)' : 'Tiêu chuẩn (3-5 ngày)';
   return `<div class="box" style="margin:8px 0"><p><b>Mã đơn:</b> ${o.id} · ${new Date(o.date).toLocaleDateString('vi-VN')} · ${stB(o.status)}</p>${o.items.map(i => `<p class="row" style="justify-content:space-between;margin:4px 0"><span>${esc(i.name)} (${i.size}/${i.color}) ×${i.qty}</span><span>${vnd(i.price * i.qty)}${rev && o.status === 4 && i.pid ? ` <button class="btn o s" data-a="rvgo" data-p="${i.pid}">Đánh giá</button>` : ''}</span></p>`).join('')}<p class="mut">Giao đến: ${esc(o.name)} · ${esc(o.phone)} · ${esc(o.addr)}<br>Thanh toán: ${o.pay}<br>Vận chuyển: ${shippingLabel}</p>${(o.disc || 0) ? `<p class="mut">Mã giảm giá ${esc(o.coupon || '')}: −${vnd(o.disc)}</p>` : ''}<p><b>Tổng: ${vnd(o.total)}</b> <span class="mut">(phí giao ${o.ship ? vnd(o.ship) : '0₫'})</span></p></div>`;
 }
 
