@@ -193,6 +193,7 @@ let db,
     view: 'home',
     arg: null,
     paymentMethod: 'COD',
+    fast: false,
     f: { q: '', cat: '', sort: 'new', size: '', stock: false, min: '', max: '', page: 1 },
     sel: {},
     img: 0,
@@ -418,7 +419,8 @@ const pwf = (id, extra = '') =>
 const stB = s => `<span class="badge${s === 4 ? ' c4' : s === 5 ? ' c5' : ''}">${STAT[s]}</span>`;
 
 function ordTbl(o, rev) {
-  return `<div class="box" style="margin:8px 0"><p><b>Mã đơn:</b> ${o.id} · ${new Date(o.date).toLocaleDateString('vi-VN')} · ${stB(o.status)}</p>${o.items.map(i => `<p class="row" style="justify-content:space-between;margin:4px 0"><span>${esc(i.name)} (${i.size}/${i.color}) ×${i.qty}</span><span>${vnd(i.price * i.qty)}${rev && o.status === 4 && i.pid ? ` <button class="btn o s" data-a="rvgo" data-p="${i.pid}">Đánh giá</button>` : ''}</span></p>`).join('')}<p class="mut">Giao đến: ${esc(o.name)} · ${esc(o.phone)} · ${esc(o.addr)}<br>Thanh toán: ${o.pay}</p>${(o.disc || 0) ? `<p class="mut">Mã giảm giá ${esc(o.coupon || '')}: −${vnd(o.disc)}</p>` : ''}<p><b>Tổng: ${vnd(o.total)}</b> <span class="mut">(phí giao ${o.ship ? vnd(o.ship) : '0₫'})</span></p></div>`;
+  const shippingLabel = o.shippingMethod === 'EXPRESS' ? 'Giao nhanh (1–2 ngày)' : 'Tiêu chuẩn (2–4 ngày)';
+  return `<div class="box" style="margin:8px 0"><p><b>Mã đơn:</b> ${o.id} · ${new Date(o.date).toLocaleDateString('vi-VN')} · ${stB(o.status)}</p>${o.items.map(i => `<p class="row" style="justify-content:space-between;margin:4px 0"><span>${esc(i.name)} (${i.size}/${i.color}) ×${i.qty}</span><span>${vnd(i.price * i.qty)}${rev && o.status === 4 && i.pid ? ` <button class="btn o s" data-a="rvgo" data-p="${i.pid}">Đánh giá</button>` : ''}</span></p>`).join('')}<p class="mut">Giao đến: ${esc(o.name)} · ${esc(o.phone)} · ${esc(o.addr)}<br>Thanh toán: ${o.pay}<br>Vận chuyển: ${shippingLabel}</p>${(o.disc || 0) ? `<p class="mut">Mã giảm giá ${esc(o.coupon || '')}: −${vnd(o.disc)}</p>` : ''}<p><b>Tổng: ${vnd(o.total)}</b> <span class="mut">(phí giao ${o.ship ? vnd(o.ship) : '0₫'})</span></p></div>`;
 }
 
 function modal(h) {
@@ -716,7 +718,7 @@ function lines() {
 function totals() {
   const l = lines(),
     sub = l.reduce((s, x) => s + x.tot, 0),
-    ship = !sub ? 0 : sub >= 5e5 ? 0 : 3e4;
+    ship = !sub ? 0 : S.fast ? 100000 : sub >= 5e5 ? 0 : 30000;
   const cc = couponCalc(S.coupon, sub);
   return { l, sub, ship, disc: cc.discount, cmsg: cc.msg || '', total: sub - cc.discount + ship };
 }
@@ -783,7 +785,7 @@ function checkout() {
               style="width:auto"
               data-a="ship"
               data-p="0"
-              checked
+              ${!S.fast ? 'checked' : ''}
             >
             Tiêu chuẩn (2–4 ngày) —
             ${t.sub >= 5e5 ? 'Miễn phí' : '30.000₫'}
@@ -791,17 +793,16 @@ function checkout() {
 
           <br>
 
-          <label style="opacity:.55;cursor:not-allowed">
+          <label>
             <input
               type="radio"
               name="sh"
               style="width:auto"
               data-a="ship"
               data-p="1"
-              disabled
+              ${S.fast ? 'checked' : ''}
             >
-            Nhanh (1–2 ngày) —
-            <b style="color:var(--err,#c0392b)">Hiện không khả dụng</b>
+            Nhanh (1–2 ngày) — <b>100.000₫</b>
           </label>
         </div>
 
@@ -1008,6 +1009,7 @@ function placeOrder() {
       addr: [c.co_addr, c.co_ward, c.co_dist, c.co_prov].join(', '),
       note: c.co_note || '',
       pay: S.paymentMethod || 'COD',
+      shippingMethod: S.fast ? 'EXPRESS' : 'STANDARD',
       ship: t.ship,
       sub: t.sub,
       total: t.total,
@@ -1948,9 +1950,8 @@ Object.assign(A, {
   },
   
   ship: p => {
-    S.fast = false;
+    S.fast = p === '1';
     keepCo();
-    toast('Giao nhanh hiện không khả dụng, vui lòng chọn giao tiêu chuẩn');
     render();
   },
   place: () => placeOrder()
