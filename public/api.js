@@ -467,7 +467,7 @@
       }
     };
     A.ship = () => {
-      toast('Giao nhanh chưa hỗ trợ ở chế độ server, dùng giao tiêu chuẩn');
+      toast('Giao nhanh hiện không khả dụng, vui lòng chọn giao tiêu chuẩn');
       render();
     };
   }
@@ -598,7 +598,7 @@
             district: c.co_dist.trim(),
             ward: c.co_ward.trim(),
             note: c.co_note || undefined,
-            paymentMethod: 'COD',
+            paymentMethod: S.paymentMethod || 'COD',
             couponCode: S.coupon ? S.coupon.code : undefined
           }
         });
@@ -606,6 +606,7 @@
         S.co = null;
         S.coupon = null;
         S.fast = false;
+        S.paymentMethod = 'COD';
         await loadCart();
         await loadProducts();
         go('orders');
