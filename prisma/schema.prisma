@@ -114,6 +114,7 @@ model Order {
   code          String      @unique
   status        OrderStatus @default(PENDING)
   paymentMethod String      @default("COD")
+  shippingMethod String     @default("STANDARD")
   shipName      String
   shipPhone     String
   shipEmail     String

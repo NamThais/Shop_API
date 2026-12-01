@@ -25,6 +25,10 @@ const checkoutSchema = z.object({
     .enum(["COD", "BANK_TRANSFER"])
     .default("COD"),
 
+  shippingMethod: z
+    .enum(["STANDARD", "EXPRESS"])
+    .default("STANDARD"),
+
   couponCode: z.string().trim().max(40).optional(),
 });
 
@@ -127,7 +131,11 @@ r.post("/", wrap(async (req, res) => {
     }
 
     const shippingFee =
-      subtotal >= FREE_SHIP_FROM ? 0 : SHIP_FEE;
+      d.shippingMethod === "EXPRESS"
+        ? 100_000
+        : subtotal >= FREE_SHIP_FROM
+          ? 0
+          : SHIP_FEE;
 
     const created = await tx.order.create({
       data: {
@@ -138,6 +146,7 @@ r.post("/", wrap(async (req, res) => {
         userId: uid(req),
 
         paymentMethod: d.paymentMethod,
+        shippingMethod: d.shippingMethod,
 
         shipName: d.fullName,
         shipPhone: d.phone,

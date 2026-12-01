@@ -127,6 +127,7 @@
     addr: o.shipAddress,
     note: o.note || '',
     pay: o.paymentMethod,
+    shippingMethod: o.shippingMethod || 'STANDARD',
     ship: o.shippingFee,
     sub: o.subtotal,
     total: o.total,
@@ -466,8 +467,9 @@
         toast(e.message);
       }
     };
-    A.ship = () => {
-      toast('Giao nhanh hiện không khả dụng, vui lòng chọn giao tiêu chuẩn');
+    A.ship = p => {
+      S.fast = p === '1';
+      keepCo();
       render();
     };
   }
@@ -599,6 +601,7 @@
             ward: c.co_ward.trim(),
             note: c.co_note || undefined,
             paymentMethod: S.paymentMethod || 'COD',
+            shippingMethod: S.fast ? 'EXPRESS' : 'STANDARD',
             couponCode: S.coupon ? S.coupon.code : undefined
           }
         });
