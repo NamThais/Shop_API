@@ -27,8 +27,15 @@ r.post("/login", wrap(async (req, res) => {
 r.get("/me", requireAuth, wrap(async (req, res) => res.json(await db.user.findUnique({ where: { id: uid(req) }, select: pub }))));
 
 r.patch("/me", requireAuth, wrap(async (req, res) => {
-  const d = z.object({ name: z.string().min(2).max(80), phone: z.string().regex(/^0\d{9}$/).nullable() }).parse(req.body);
-  res.json(await db.user.update({ where: { id: uid(req) }, data: d, select: pub }));
+  const d = z.object({
+    name: z.string().min(2).max(80)
+  }).parse(req.body);
+
+  res.json(await db.user.update({
+    where: { id: uid(req) },
+    data: d,
+    select: pub
+  }));
 }));
 
 r.post("/change-password", requireAuth, wrap(async (req, res) => {

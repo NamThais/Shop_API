@@ -539,18 +539,27 @@
       go('home');
     };
     A.psave = async () => {
-      const n = $('#pf_n').value.trim(),
-        p = $('#pf_p').value.trim();
-      if (n.length < 2) return ($('#perr').textContent = 'Họ tên quá ngắn');
-      if (p && !/^0\d{9}$/.test(p)) return ($('#perr').textContent = 'Số điện thoại không hợp lệ');
-      try {
-        const u = await rq('/auth/me', { method: 'PATCH', body: { name: n, phone: p || null } });
-        Object.assign(user(), { name: u.name, phone: u.phone || '' });
-        toast('Đã cập nhật thông tin');
-        render();
-      } catch (e) {
-        $('#perr').textContent = e.message;
-      }
+        const n = $('#pf_n').value.trim();
+
+        if (n.length < 2)
+            return ($('#perr').textContent = 'Họ tên quá ngắn');
+
+        try {
+            const u = await rq('/auth/me', {
+                method: 'PATCH',
+                body: { name: n }
+            });
+
+            Object.assign(user(), {
+                name: u.name,
+                email: u.email
+            });
+
+            toast('Đã cập nhật thông tin');
+            render();
+        } catch (e) {
+            $('#perr').textContent = e.message;
+        }
     };
     A.pwsave = async () => {
       const n = $('#pw_n').value;

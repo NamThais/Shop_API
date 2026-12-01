@@ -1057,7 +1057,47 @@ function authV() {
 
 function profile() {
   const u = user();
-  return `<h1 style="margin-top:20px">Tài khoản</h1><div class="two eq"><div class="box"><h3>Thông tin cá nhân</h3><div class="fld"><label for="pf_n">Họ tên</label><input id="pf_n" value="${esc(u.name)}"></div><div class="fld"><label for="pf_p">Số điện thoại</label><input id="pf_p" value="${esc(u.phone || '')}"></div><div class="err" id="perr"></div><button class="btn" data-a="psave">Lưu thay đổi</button></div><div class="box"><h3>Đổi mật khẩu</h3><div class="fld"><label for="pw_o">Mật khẩu hiện tại</label>${pwf('pw_o')}</div><div class="fld"><label for="pw_n">Mật khẩu mới (tối thiểu 8 ký tự)</label>${pwf('pw_n')}</div><div class="err" id="werr"></div><button class="btn" data-a="pwsave">Đổi mật khẩu</button></div></div><div class="row" style="margin-top:16px"><button class="btn o" data-a="go" data-p="orders">Đơn hàng của tôi</button>${u.role === 'admin' ? '<button class="btn o" data-a="go" data-p="admin">Trang quản trị</button>' : ''}<button class="btn o" data-a="logout">Đăng xuất</button></div>`;
+
+  return `<h1 style="margin-top:20px">Tài khoản</h1>
+    <div class="two eq">
+      <div class="box">
+        <h3>Thông tin cá nhân</h3>
+
+        <div class="fld">
+          <label for="pf_n">Họ tên</label>
+          <input id="pf_n" value="${esc(u.name)}">
+        </div>
+
+        <div class="fld">
+          <label for="pf_e">Email đăng ký</label>
+          <input id="pf_e" type="email"
+            value="${esc(u.email || '')}" readonly>
+        </div>
+
+        <div class="err" id="perr"></div>
+        <button class="btn" data-a="psave">Lưu thay đổi</button>
+      </div>
+
+      <div class="box">
+        <h3>Đổi mật khẩu</h3>
+        <div class="fld">
+          <label for="pw_o">Mật khẩu hiện tại</label>
+          ${pwf('pw_o')}
+        </div>
+        <div class="fld">
+          <label for="pw_n">Mật khẩu mới (tối thiểu 8 ký tự)</label>
+          ${pwf('pw_n')}
+        </div>
+        <div class="err" id="werr"></div>
+        <button class="btn" data-a="pwsave">Đổi mật khẩu</button>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:16px">
+      <button class="btn o" data-a="go" data-p="orders">Đơn hàng của tôi</button>
+      ${u.role === 'admin' ? '<button class="btn o" data-a="go" data-p="admin">Trang quản trị</button>' : ''}
+      <button class="btn o" data-a="logout">Đăng xuất</button>
+    </div>`;
 }
 
 function ordersV() {
@@ -2004,14 +2044,16 @@ Object.assign(A, {
     toast('Đã đăng xuất');
   },
   psave: () => {
-    const n = $('#pf_n').value.trim(),
-      p = $('#pf_p').value.trim();
-    if (n.length < 2) return ($('#perr').textContent = 'Họ tên quá ngắn');
-    if (p && !/^0\d{9}$/.test(p)) return ($('#perr').textContent = 'Số điện thoại không hợp lệ');
-    Object.assign(user(), { name: n, phone: p });
+    const n = $('#pf_n').value.trim();
+
+    if (n.length < 2)
+        return ($('#perr').textContent = 'Họ tên quá ngắn');
+
+    Object.assign(user(), { name: n });
     save();
+
     toast('Đã cập nhật thông tin');
-  },
+},
   pwsave: async () => {
     const u = user(),
       n = $('#pw_n').value;
