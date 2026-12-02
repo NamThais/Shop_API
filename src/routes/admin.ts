@@ -22,7 +22,7 @@ r.get("/stats", wrap(async (_req, res) => {
 const imageRef = z.string().min(1).max(2000).refine(u => /^(https?:\/\/|\/)/.test(u), "Đường dẫn ảnh phải bắt đầu bằng http(s):// hoặc /");
 
 const productSchema = z.object({
-  name: z.string().min(2), slug: z.string().regex(/^[a-z0-9-]+$/), description: z.string().min(1), material: z.string().optional(),
+  name: z.string().min(2), slug: z.string().regex(/^[a-z0-9-]+$/), description: z.string().min(1), material: z.string().max(500).optional(), careGuide: z.string().max(2000).optional(),
   price: z.number().int().min(0), salePrice: z.number().int().min(0).nullable().optional(), categoryId: z.number().int(), isActive: z.boolean().default(true),
   images: z.array(imageRef).max(8),
   // Thử đồ AI: null = tự suy theo danh mục; "none" = tắt cho sản phẩm này. Không gửi = giữ nguyên.

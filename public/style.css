@@ -126,6 +126,12 @@ mark {
   color: var(--mut);
 }
 
+/* Giữ nguyên xuống dòng người dùng nhập ở trang quản trị */
+.pre {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 .skip {
   position: absolute;
   left: -999px;

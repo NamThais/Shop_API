@@ -51,6 +51,9 @@ const CONFIG = {
 const $ = s => document.querySelector(s),
   LS = 'mono-shop-v1';
 
+const DEFAULT_CARE =
+  'Giặt máy ở 30°C, không dùng chất tẩy mạnh, phơi trong bóng râm, ủi nhiệt độ thấp.';
+
 const esc = s =>
   String(s).replace(
     /[&<>"']/g,
@@ -646,7 +649,7 @@ function detail() {
     rel = db.products.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 4);
   return `<div class="det"><div><img class="big" src="${img(p, S.img)}" alt="${esc(p.name)}"><div class="th">${im.map(i => `<img src="${img(p, i)}" class="${S.img === i ? 'on' : ''}" data-a="gi" data-p="${i}" alt="Ảnh ${i + 1}">`).join('')}</div></div>
  <div><span class="mut">${catOf(p.cat)[1]}</span><h1>${esc(p.name)}</h1><div class="st">${stars(rate(p))} <span class="mut">${rate(p).toFixed(1)} (${rv.length} đánh giá)</span></div>
- <p class="pr"><b style="font-size:24px">${vnd(pp(p))}</b>${p.sale ? `<s>${vnd(p.price)}</s> <span class="badge">-${Math.round(100 - (p.sale / p.price) * 100)}%</span>` : ''}</p><p class="mut">${esc(p.desc)}</p>
+ <p class="pr"><b style="font-size:24px">${vnd(pp(p))}</b>${p.sale ? `<s>${vnd(p.price)}</s> <span class="badge">-${Math.round(100 - (p.sale / p.price) * 100)}%</span>` : ''}</p><p class="mut pre">${esc(p.desc)}</p>
  <b>Màu sắc</b><div class="row" style="margin:6px 0 14px">${p.colors.map(c => `<button class="sw${s.color === c ? ' on' : ''}" style="background:${COLS[addColor(c)]}" data-a="sel" data-p="color:${c}" aria-label="${c}" title="${c}"></button>`).join('')}</div>
  <b>Size</b><div class="chips" style="margin:6px 0 14px">${p.sizes
       .map(z => {
@@ -656,7 +659,7 @@ function detail() {
       .join('')}</div>
  <div class="row" style="margin-bottom:6px"><b>Số lượng</b><button class="btn o s" data-a="qty" data-p="-1">−</button><b>${s.qty || 1}</b><button class="btn o s" data-a="qty" data-p="1">+</button><span class="mut">${s.size && s.color ? (max > 0 ? `Còn ${max} sản phẩm` : 'Hết hàng') : instock(p) ? 'Còn hàng' : 'Hết hàng'}</span></div>
  <div class="err" id="serr"></div><div class="row"><button class="btn" data-a="add" data-p="0" ${instock(p) ? '' : 'disabled'}>Thêm vào giỏ</button><button class="btn o" data-a="add" data-p="1" ${instock(p) ? '' : 'disabled'}>Mua ngay</button><button class="btn o" data-a="wish" data-p="${p.id}">${w ? '♥ Đã thích' : '♡ Yêu thích'}</button>${window.TryOn && TryOn.supports(p) !== false ? `<button class="btn o" data-a="tryon" data-p="${p.id}">Thử đồ với AI</button>` : ''}${window.Outfit ? `<button class="btn o" data-a="outfit" data-p="${p.id}">Phối đồ với sản phẩm này</button>` : ''}</div></div></div>
- <h2>Thông tin chi tiết</h2><div class="box"><p><b>Chất liệu:</b> ${esc(p.mat)}</p><p><b>Bảo quản:</b> Giặt máy ở 30°C, không dùng chất tẩy mạnh, phơi trong bóng râm, ủi nhiệt độ thấp.</p></div>
+ <h2>Thông tin chi tiết</h2><div class="box"><p class="pre"><b>Chất liệu:</b> ${esc(p.mat) || '<span class="mut">Đang cập nhật</span>'}</p><p class="pre"><b>Bảo quản:</b> ${esc(p.care || DEFAULT_CARE)}</p></div>
  <h2 id="reviews">Đánh giá từ khách hàng</h2>${reviewsHtml(p, rv)}
  <h2>Sản phẩm liên quan</h2><div class="grid">${rel.map(card).join('')}</div>`;
 }
@@ -1566,7 +1569,7 @@ function pform(p) {
     colors: ['Đen', 'Trắng'],
     stock: {}
   };
-  return `<h3>${n ? 'Thêm' : 'Sửa'} sản phẩm</h3><div class="fld"><label>Tên</label><input id="m_n" value="${esc(p.name)}"></div><div class="f2"><div class="fld"><label>Giá (₫)</label><input id="m_p" type="number" value="${p.price}"></div><div class="fld"><label>Giá khuyến mãi (₫)</label><input id="m_s" type="number" value="${p.sale || ''}"></div></div><div class="fld"><label>Danh mục</label><select id="m_c">${CATS.map(c => `<option value="${c[0]}"${p.cat === c[0] ? ' selected' : ''}>${c[1]}</option>`).join('')}</select></div><div class="fld"><label>Mô tả</label><textarea id="m_d" rows="2">${esc(p.desc)}</textarea></div>${window.TryOn ? `<div class="fld"><label for="m_t">Thử đồ AI (dùng ảnh đầu tiên của sản phẩm)</label><select id="m_t">${[['', 'Tự động theo danh mục'], ['upper', 'Áo / phần trên'], ['lower', 'Quần, chân váy / phần dưới'], ['overall', 'Váy liền, đồ liền thân'], ['none', 'Không hỗ trợ']].map(o => `<option value="${o[0]}"${(p.tryOnType || '') === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></div>` : ''}<div class="f2"><div class="fld"><label>Size (cách nhau dấu phẩy)</label><input id="m_z" value="${p.sizes.join(',')}"></div><div class="fld"><label>Màu sắc <span class="mut">(chọn màu hoặc nhập mã HEX, bấm ✕ để xóa)</span></label><div id="m_cols">${p.colors.map(c => pcRow(c)).join('')}</div><input id="m_l" type="hidden" value="${esc(p.colors.join(','))}"><button type="button" class="btn s o" data-a="pcadd">+ Thêm màu</button></div></div>${n ? '' : stockGrid(p)}<div class="fld"><label>${n ? 'Tồn kho mỗi biến thể' : 'Tồn kho cho biến thể mới (khi thêm size/màu)'}</label><input id="m_k" type="number" min="0" value="10"></div>${imgFld()}<div class="err" id="merr"></div><div class="row"><button class="btn" data-a="psv" data-p="${n ? 0 : p.id}">Lưu</button><button class="btn o" data-a="mclose">Hủy</button></div>`;
+  return `<h3>${n ? 'Thêm' : 'Sửa'} sản phẩm</h3><div class="fld"><label>Tên</label><input id="m_n" value="${esc(p.name)}"></div><div class="f2"><div class="fld"><label>Giá (₫)</label><input id="m_p" type="number" value="${p.price}"></div><div class="fld"><label>Giá khuyến mãi (₫)</label><input id="m_s" type="number" value="${p.sale || ''}"></div></div><div class="fld"><label>Danh mục</label><select id="m_c">${CATS.map(c => `<option value="${c[0]}"${p.cat === c[0] ? ' selected' : ''}>${c[1]}</option>`).join('')}</select></div><div class="fld"><label>Mô tả <span class="mut">(Enter để xuống dòng, hiển thị đúng như bạn gõ)</span></label><textarea id="m_d" rows="6">${esc(p.desc)}</textarea></div><div class="fld"><label for="m_m">Chất liệu</label><input id="m_m" maxlength="500" placeholder="VD: Cotton 100%, vải COOLMAX 5S" value="${esc(p.mat || '')}"></div><div class="fld"><label for="m_g">Bảo quản <span class="mut">(để trống sẽ dùng hướng dẫn mặc định)</span></label><textarea id="m_g" rows="3" maxlength="2000" placeholder="${esc(DEFAULT_CARE)}">${esc(p.care || '')}</textarea></div>${window.TryOn ? `<div class="fld"><label for="m_t">Thử đồ AI (dùng ảnh đầu tiên của sản phẩm)</label><select id="m_t">${[['', 'Tự động theo danh mục'], ['upper', 'Áo / phần trên'], ['lower', 'Quần, chân váy / phần dưới'], ['overall', 'Váy liền, đồ liền thân'], ['none', 'Không hỗ trợ']].map(o => `<option value="${o[0]}"${(p.tryOnType || '') === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></div>` : ''}<div class="f2"><div class="fld"><label>Size (cách nhau dấu phẩy)</label><input id="m_z" value="${p.sizes.join(',')}"></div><div class="fld"><label>Màu sắc <span class="mut">(chọn màu hoặc nhập mã HEX, bấm ✕ để xóa)</span></label><div id="m_cols">${p.colors.map(c => pcRow(c)).join('')}</div><input id="m_l" type="hidden" value="${esc(p.colors.join(','))}"><button type="button" class="btn s o" data-a="pcadd">+ Thêm màu</button></div></div>${n ? '' : stockGrid(p)}<div class="fld"><label>${n ? 'Tồn kho mỗi biến thể' : 'Tồn kho cho biến thể mới (khi thêm size/màu)'}</label><input id="m_k" type="number" min="0" value="10"></div>${imgFld()}<div class="err" id="merr"></div><div class="row"><button class="btn" data-a="psv" data-p="${n ? 0 : p.id}">Lưu</button><button class="btn o" data-a="mclose">Hủy</button></div>`;
 }
 
 function pimgsHtml() {
@@ -2138,6 +2141,8 @@ Object.assign(A, {
       sale,
       cat: g('m_c'),
       desc: g('m_d'),
+      mat: g('m_m'),
+      care: g('m_g'),
       sizes,
       colors,
       stock,
@@ -2146,7 +2151,7 @@ Object.assign(A, {
     if (old) Object.assign(old, d);
     else {
       const id = Math.max(0, ...db.products.map(x => x.id)) + 1;
-      db.products.push({ id, sold: 0, mat: 'Cotton 100%', date: Date.now(), ...d });
+      db.products.push({ id, sold: 0, date: Date.now(), ...d });
     }
     save();
     modal('');
