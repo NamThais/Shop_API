@@ -237,10 +237,24 @@ header {
 }
 
 .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   font-weight: 800;
-  letter-spacing: .18em;
   font-size: 18px;
   cursor: pointer;
+  white-space: nowrap;
+}
+
+.logo img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.logo-text {
+  letter-spacing: .18em;
 }
 
 /* Thanh điều hướng: mọi mục cùng chiều cao, cùng độ rộng tối thiểu, canh giữa */
