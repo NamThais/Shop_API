@@ -1796,13 +1796,13 @@ function render() {
   c.hidden = !n;
   c.textContent = n;
   const t = {
-    home: 'MONO — Thời trang tối giản',
-    products: 'Sản phẩm — MONO',
-    cart: 'Giỏ hàng — MONO',
-    checkout: 'Thanh toán — MONO',
-    admin: 'Quản trị — MONO',
-    faq: 'Câu hỏi thường gặp — MONO',
-    stylist: 'Đặt lịch Stylist — MONO'
+    home: 'NSHV — Thời trang tối giản',
+    products: 'Sản phẩm — NSHV',
+    cart: 'Giỏ hàng — NSHV',
+    checkout: 'Thanh toán — NSHV',
+    admin: 'Quản trị — NSHV',
+    faq: 'Câu hỏi thường gặp — NSHV',
+    stylist: 'Đặt lịch Stylist — NSHV'
   };
   document.title = S.view === 'detail' && P(S.arg) ? P(S.arg).name + ' — MONO' : t[S.view] || 'MONO';
   setNav();
