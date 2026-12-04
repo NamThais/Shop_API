@@ -1744,17 +1744,93 @@ function setAvatar() {
   13. ĐIỀU HƯỚNG & VẼ TRANG
    ========================================================================== */
 
+
+// =====================================================
+// BROWSER HISTORY: Hỗ trợ nút Back / Forward trình duyệt
+// =====================================================
+
+let restoringBrowserHistory = false;
+
+function createBrowserHistoryState(view = S.view, arg = S.arg) {
+  return {
+    __nshv: true,
+    view,
+    arg,
+    filters: S.f ? { ...S.f } : null,
+    adminTab: S.adm ?? null
+  };
+}
+
+// Lưu trang hiện tại làm điểm bắt đầu của lịch sử
+function initBrowserHistory() {
+  try {
+    history.replaceState(
+      createBrowserHistoryState(),
+      '',
+      location.href
+    );
+  } catch (e) {
+    console.warn('Không thể khởi tạo Browser History:', e);
+  }
+}
+
+// Xử lý khi người dùng bấm Back / Forward
+window.addEventListener('popstate', event => {
+  const state = event.state;
+
+  if (!state || state.__nshv !== true) return;
+
+  try {
+    restoringBrowserHistory = true;
+
+    if (state.filters) {
+      S.f = { ...state.filters };
+    }
+
+    if (state.adminTab !== null) {
+      S.adm = state.adminTab;
+    }
+
+    // Sử dụng lại cơ chế điều hướng hiện tại
+    go(state.view, state.arg ?? null);
+
+  } finally {
+    restoringBrowserHistory = false;
+  }
+});
+
+
+
 function go(v, a = null) {
+
+  // Ghi nhận trang mới vào lịch sử trình duyệt
+  if (!restoringBrowserHistory) {
+    try {
+      history.pushState(
+        createBrowserHistoryState(v, a),
+        '',
+        location.href
+      );
+    } catch (e) {
+      console.warn('Không thể lưu lịch sử:', e);
+    }
+  }
+
   S.view = v;
   S.arg = a;
+
   if (v !== 'auth') S.after = null;
+
   S.sel = {};
   S.img = 0;
   S.open = null;
+
   $('#nav').classList.remove('open');
+
   render();
   scrollTo(0, 0);
 }
+
 
 let lastViewKey = '';
 function animateView() {
@@ -1796,7 +1872,6 @@ function render() {
   c.hidden = !n;
   c.textContent = n;
   const t = {
-    home: 'NSHV — Thời trang tối giản',
     products: 'Sản phẩm — NSHV',
     cart: 'Giỏ hàng — NSHV',
     checkout: 'Thanh toán — NSHV',
@@ -2919,6 +2994,8 @@ addEventListener('DOMContentLoaded', () =>
         history.replaceState(null, '', location.pathname);
       }
       render();
+
+      initBrowserHistory();
     })
     .catch(e => {
       $('#main').innerHTML = '<div class="empty">Không thể khởi tạo dữ liệu: ' + esc(e.message) + '</div>';

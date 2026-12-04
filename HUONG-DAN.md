@@ -455,6 +455,11 @@ git commit -m "Mô tả rõ nội dung cập nhật"
 git push origin main
 ```
 
+
+git add .
+git commit -m "confic logo"
+git push origin main
+
 ### Cách đặt tên commit
 
 Tên commit cần nêu rõ lần cập nhật đã thay đổi những gì. Ví dụ:
